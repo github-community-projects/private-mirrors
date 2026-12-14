@@ -5,7 +5,7 @@ import styles from './flash.module.css'
 
 interface SuccessFlashProps {
   message: string
-  mirrorUrl: string
+  mirrorUrl?: string
   orgLogin: string
   mirrorName: string
   closeFlash: () => void
@@ -24,9 +24,13 @@ export const SuccessFlash = ({
         <CheckIcon />
         <div className={styles.message}>
           {message}{' '}
-          <Link href={mirrorUrl} target="_blank" rel="noreferrer noopener">
-            {orgLogin}/{mirrorName}
-          </Link>
+          {mirrorUrl ? (
+            <Link href={mirrorUrl} target="_blank" rel="noreferrer noopener">
+              {orgLogin}/{mirrorName}
+            </Link>
+          ) : (
+            `${orgLogin}/${mirrorName}`
+          )}
           .
         </div>
         <div className={styles.dismiss}>
