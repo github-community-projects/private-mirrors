@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import * as z from 'zod'
 
 export const mirrorNameSchema = z
   .string()
@@ -9,10 +9,10 @@ export const mirrorNameSchema = z
     'Only letters, numbers, hyphens, underscores, and periods are allowed',
   )
   .refine((name) => name !== '.' && name !== '..', {
-    message: 'Mirror name cannot be "." or ".."',
+    error: 'Mirror name cannot be "." or ".."',
   })
   .refine((name) => !name.toLowerCase().endsWith('.git'), {
-    message: 'Mirror name cannot end with ".git"',
+    error: 'Mirror name cannot end with ".git"',
   })
 
 export const CreateMirrorSchema = z.object({

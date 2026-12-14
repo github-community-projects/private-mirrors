@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { z } from 'zod'
+import * as z from 'zod'
 import * as auth from '../../src/utils/auth'
 import { gitProcedure, procedure, t } from '../../src/utils/trpc-server'
 import { createTestContext } from './auth'

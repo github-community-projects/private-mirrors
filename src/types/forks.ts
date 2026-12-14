@@ -1,8 +1,8 @@
-import { z } from 'zod'
+import * as z from 'zod'
 
 // this type is generated from the graphql query to support
 // the requirements of the primer datatable component
-const ForksObject = z.object({
+export const ForksObjectSchema = z.object({
   organization: z.object({
     repositories: z.object({
       totalCount: z.number(),
@@ -40,4 +40,4 @@ const ForksObject = z.object({
   }),
 })
 
-export type ForksObject = z.infer<typeof ForksObject>
+export type ForksObject = z.infer<typeof ForksObjectSchema>

@@ -6,6 +6,7 @@ import js from '@eslint/js'
 import tsPlugin from '@typescript-eslint/eslint-plugin'
 import tsParser from '@typescript-eslint/parser'
 import vitestPlugin from '@vitest/eslint-plugin'
+import zodPlugin from 'eslint-plugin-zod'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = dirname(__filename)
@@ -14,6 +15,7 @@ export default [
   ...nextTypescript,
   js.configs.recommended,
   ...nextCoreWebVitals,
+  zodPlugin.configs.recommended,
   {
     files: ['src/**/*.{ts,tsx}'],
     languageOptions: {
