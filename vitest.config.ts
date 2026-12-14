@@ -3,6 +3,9 @@ import { defineConfig } from 'vitest/config'
 export default defineConfig({
   test: {
     environment: 'node',
+    env: {
+      TEST_LOGGING: process.env.TEST_LOGGING ?? '1',
+    },
     setupFiles: ['test/setup-env.ts'],
     include: [
       'test/**/*.{test,spec}.{ts,tsx}',

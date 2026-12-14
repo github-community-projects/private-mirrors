@@ -18,8 +18,8 @@
     "format": "prettier --check .",
     "format:fix": "prettier --write .",
     "type-check": "tsc --noEmit",
-    "test": "TEST_LOGGING=1 vitest run --coverage",
-    "test:watch": "TEST_LOGGING=1 vitest --coverage",
+    "test": "vitest run --coverage",
+    "test:watch": "vitest --coverage",
     "prepare": "husky || true"
   },
   "dependencies": {
