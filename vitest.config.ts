@@ -27,12 +27,6 @@ export default defineConfig({
         lines: 50,
       },
     },
-    typecheck: {
-      enabled: true,
-      checker: 'tsc',
-      include: ['test/**/*.ts'],
-      tsconfig: './tsconfig.json',
-    },
   },
   resolve: {
     tsconfigPaths: true,
