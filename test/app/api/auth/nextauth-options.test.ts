@@ -24,9 +24,8 @@ describe('nextAuthOptions GitHub Enterprise wiring', () => {
     })
     vi.stubGlobal('fetch', fetchSpy)
 
-    const { createGitHubUserinfoRequest } = await import(
-      '../../../../src/app/api/auth/lib/nextauth-options'
-    )
+    const { createGitHubUserinfoRequest } =
+      await import('../../../../src/app/api/auth/lib/nextauth-options')
     const request = createGitHubUserinfoRequest(
       'https://ghes.example.com/api/v3',
     )
