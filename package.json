@@ -89,8 +89,13 @@
   },
   "lint-staged": {
     "*": [
-      "npm run format",
-      "npm run lint"
+      "prettier --check --ignore-unknown --end-of-line auto"
+    ],
+    "*.{ts,tsx}": [
+      "eslint"
+    ],
+    "src/**/*.css": [
+      "stylelint"
     ],
     "'.ts', '.tsx', '.d.ts', '.cts', '.d.cts', '.mts', '.d.mts'": [
       "npm run type-check"

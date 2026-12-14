@@ -1,16 +1,20 @@
 'use client'
 
+import { ErrorFlash } from 'app/components/flash/ErrorFlash'
 import { Login } from 'app/components/login/Login'
 import { useOrgsData } from 'hooks/useOrganizations'
 import { useSession } from 'next-auth/react'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { useEffect } from 'react'
+import { getLoginErrorMessage } from './login-error'
 
 const LoginPage = () => {
   const session = useSession()
   const orgsData = useOrgsData()
 
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const errorMessage = getLoginErrorMessage(searchParams.get('error'))
 
   useEffect(() => {
     if (session.data?.user) {
@@ -30,7 +34,16 @@ const LoginPage = () => {
     }
   }, [session.data?.user, orgsData.isLoading, orgsData.data, router])
 
-  return <>{!session.data?.user && <Login />}</>
+  return (
+    <>
+      {!session.data?.user && (
+        <>
+          {errorMessage && <ErrorFlash message={errorMessage} />}
+          <Login />
+        </>
+      )}
+    </>
+  )
 }
 
 export default LoginPage
