@@ -65,6 +65,7 @@
     "dotenv-load": "3.0.0",
     "eslint": "9.39.2",
     "eslint-config-next": "16.1.6",
+    "eslint-plugin-zod": "5.5.0",
     "github-app-webhook-relay-polling": "2.0.0",
     "husky": "9.1.7",
     "lint-staged": "15.5.1",

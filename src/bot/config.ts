@@ -1,16 +1,16 @@
 import type { Configuration } from '@probot/octokit-plugin-config'
-import z from 'zod'
+import * as z from 'zod'
 import { logger } from '../utils/logger'
 import { appOctokit, installationOctokit } from './octokit'
 
 const configLogger = logger.getSubLogger({ name: 'config' })
 
-const pmaConfig = z.object({
+const pmaConfigSchema = z.object({
   publicOrg: z.string(),
   privateOrg: z.string(),
 })
 
-type pmaConfig = z.infer<typeof pmaConfig> & Configuration
+type pmaConfig = z.infer<typeof pmaConfigSchema> & Configuration
 
 export const getGitHubConfig = async (orgId: string) => {
   const installationId = await appOctokit().rest.apps.getOrgInstallation({
@@ -51,7 +51,7 @@ export const getEnvConfig = () => {
 
 export const validateConfig = (config: pmaConfig) => {
   try {
-    pmaConfig.parse(config)
+    pmaConfigSchema.parse(config)
   } catch (error) {
     configLogger.error('Invalid config found!', { error })
     throw new Error(

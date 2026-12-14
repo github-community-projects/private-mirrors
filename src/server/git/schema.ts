@@ -1,5 +1,10 @@
 import { Octokit } from 'bot/rest'
-import { z } from 'zod'
+import * as z from 'zod'
+
+const octokitSchema = z.custom<Octokit>(
+  (value) => typeof value === 'object' && value !== null && 'rest' in value,
+  'Must be an Octokit instance',
+)
 
 export const SyncReposSchema = z.object({
   source: z.object({
@@ -8,7 +13,7 @@ export const SyncReposSchema = z.object({
     branch: z.string(),
     octokit: z.object({
       accessToken: z.string(),
-      octokit: z.custom<Octokit>(),
+      octokit: octokitSchema,
       installationId: z.string(),
     }),
   }),
@@ -18,7 +23,7 @@ export const SyncReposSchema = z.object({
     branch: z.string(),
     octokit: z.object({
       accessToken: z.string(),
-      octokit: z.custom<Octokit>(),
+      octokit: octokitSchema,
       installationId: z.string(),
     }),
   }),
