@@ -69,18 +69,16 @@ const Fork = () => {
   )
 
   const [deleteMirrorName, setDeleteMirrorName] = useState<string | null>(null)
-  const [numberOfMirrorsOnPage, setNumberOfMirrorsOnPage] = useState(0)
 
   const closeDeleteDialog = useCallback(
     () => setDeleteMirrorName(null),
     [setDeleteMirrorName],
   )
   const openDeleteDialog = useCallback(
-    (mirrorName: string, numberOfMirrorsOnPage: number) => {
+    (mirrorName: string) => {
       setDeleteMirrorName(mirrorName)
-      setNumberOfMirrorsOnPage(numberOfMirrorsOnPage)
     },
-    [setDeleteMirrorName, setNumberOfMirrorsOnPage],
+    [setDeleteMirrorName],
   )
 
   const [isCreateErrorFlashOpen, setIsCreateErrorFlashOpen] = useState(false)
@@ -145,6 +143,19 @@ const Fork = () => {
     [setIsEditSuccessFlashOpen],
   )
 
+  const [deletedMirrorName, setDeletedMirrorName] = useState<string | null>(
+    null,
+  )
+  const closeDeleteSuccessFlash = useCallback(() => {
+    setDeletedMirrorName(null)
+  }, [setDeletedMirrorName])
+  const openDeleteSuccessFlash = useCallback(
+    (mirrorName: string) => {
+      setDeletedMirrorName(mirrorName)
+    },
+    [setDeletedMirrorName],
+  )
+
   const closeAllFlashes = useCallback(() => {
     closeCreateErrorFlash()
     closeCreateSuccessFlash()
@@ -152,6 +163,7 @@ const Fork = () => {
     closeEditErrorFlash()
     closeEditSuccessFlash()
     closeDeleteErrorFlash()
+    closeDeleteSuccessFlash()
   }, [
     closeCreateErrorFlash,
     closeCreateSuccessFlash,
@@ -159,6 +171,7 @@ const Fork = () => {
     closeEditErrorFlash,
     closeEditSuccessFlash,
     closeDeleteErrorFlash,
+    closeDeleteSuccessFlash,
   ])
 
   // set search value to be empty string by default
@@ -167,8 +180,6 @@ const Fork = () => {
   // values for pagination
   const pageSize = 10
   const [pageIndex, setPageIndex] = useState(0)
-  const start = pageIndex * pageSize
-  const end = start + pageSize
 
   const {
     data: getConfigData,
@@ -309,28 +320,29 @@ const Fork = () => {
       closeAllFlashes()
       closeDeleteDialog()
 
-      await deleteMirror({
-        mirrorName,
-        orgId: String(orgData?.data?.id),
-      }).catch((error) => {
+      try {
+        const res = await deleteMirror({
+          mirrorName,
+          orgId: String(orgData?.data?.id),
+        })
+
+        if (res.success) {
+          openDeleteSuccessFlash(mirrorName)
+        }
+      } catch (error) {
         openDeleteErrorFlash()
         console.error((error as Error).message)
-      })
+      }
 
       refetchMirrors()
-
-      // if the mirror being deleted is the only mirror on the page reload the page
-      if (numberOfMirrorsOnPage === 1) {
-        window.location.reload()
-      }
     },
     [
       closeAllFlashes,
       closeDeleteDialog,
       deleteMirror,
+      openDeleteSuccessFlash,
       openDeleteErrorFlash,
       refetchMirrors,
-      numberOfMirrorsOnPage,
       orgData,
     ],
   )
@@ -367,6 +379,19 @@ const Fork = () => {
           )}
       </div>
     </>
+  )
+
+  const deleteMirrorSuccessFlash = (
+    <div className={sharedStyles.stackMarginBottom}>
+      {deletedMirrorName && (
+        <SuccessFlash
+          message="You have successfully deleted mirror"
+          closeFlash={closeDeleteSuccessFlash}
+          mirrorName={deletedMirrorName}
+          orgLogin={orgLogin ?? ''}
+        />
+      )}
+    </div>
   )
 
   // show loading table
@@ -439,6 +464,7 @@ const Fork = () => {
           )}
         </div>
         {createMirrorFlashes}
+        {deleteMirrorSuccessFlash}
         <ForkBreadcrumbs orgData={orgData.data} forkData={forkData.data} />
         <SearchWithCreate
           placeholder="Find a mirror"
@@ -486,8 +512,11 @@ const Fork = () => {
     mirrorSet = mirrors
   }
 
-  // slice the data based on the pagination
-  const mirrorPaginationSet = mirrorSet.slice(start, end)
+  // clamp page index and slice the data based on the pagination
+  const lastPageIndex = Math.max(0, Math.ceil(mirrorSet.length / pageSize) - 1)
+  const currentPageIndex = Math.min(pageIndex, lastPageIndex)
+  const start = currentPageIndex * pageSize
+  const mirrorPaginationSet = mirrorSet.slice(start, start + pageSize)
 
   return (
     <div>
@@ -556,6 +585,7 @@ const Fork = () => {
           />
         )}
       </div>
+      {deleteMirrorSuccessFlash}
       <ForkBreadcrumbs orgData={orgData.data} forkData={forkData.data} />
       <SearchWithCreate
         placeholder="Find a mirror"
@@ -614,9 +644,7 @@ const Fork = () => {
                         ? 'Mirror deletion has been disabled'
                         : undefined
                     }
-                    onSelect={() =>
-                      openDeleteDialog(row.name, mirrorPaginationSet.length)
-                    }
+                    onSelect={() => openDeleteDialog(row.name)}
                   >
                     <Stack align="center" direction="horizontal">
                       <Stack.Item>
@@ -662,7 +690,8 @@ const Fork = () => {
         />
         <Table.Pagination
           aria-label="pagination"
-          totalCount={searchValue ? mirrorPaginationSet.length : mirrors.length}
+          defaultPageIndex={currentPageIndex}
+          totalCount={mirrorSet.length}
           pageSize={pageSize}
           onChange={({ pageIndex }) => {
             setPageIndex(pageIndex)
