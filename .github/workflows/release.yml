@@ -3,11 +3,13 @@ name: Release
 
 on:
   workflow_dispatch:
-  pull_request_target:
-    types:
-      - closed
+  push:
     branches:
       - main
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -21,7 +23,7 @@ jobs:
       id-token: write # Federate for artifact attestation
       attestations: write # Generate build provenance attestations
       discussions: write # Create release announcement discussion
-    uses: github-community-projects/ospo-reusable-workflows/.github/workflows/release.yaml@e92cb6053ace495fe40a5f185988557afcdcecbc # v1.0.1
+    uses: github-community-projects/ospo-reusable-workflows/.github/workflows/release.yaml@258c09cb8682238ff4a54424c24d4e8ef734ff8e # v2.4.0
     with:
       publish: true
       release-config-name: release-drafter.yml
