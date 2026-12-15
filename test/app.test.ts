@@ -15,7 +15,10 @@ import {
 } from '../src/bot/graphql'
 import forkCreatedPayload from './fixtures/fork.created.json'
 import mirrorCreatedPayload from './fixtures/mirror.created.json'
-import { type RepositoryCreatedEvent } from '@octokit/openapi-webhooks-types-transition'
+import { type components } from '@octokit/openapi-webhooks-types'
+
+type RepositoryCreatedEvent =
+  components['schemas']['webhook-repository-created']
 
 const om = new Octomock()
 
@@ -107,7 +110,10 @@ describe('Webhooks events', () => {
     await probot.receive({
       id: forkCreatedPayload.action,
       name: 'repository',
-      payload: forkCreatedPayload as unknown as RepositoryCreatedEvent,
+      payload: {
+        ...forkCreatedPayload,
+        action: 'created',
+      } satisfies RepositoryCreatedEvent,
     })
 
     expect(mock.pendingMocks()).toStrictEqual([])
@@ -172,7 +178,10 @@ describe('Webhooks events', () => {
     await probot.receive({
       id: mirrorCreatedPayload.action,
       name: 'repository',
-      payload: mirrorCreatedPayload as unknown as RepositoryCreatedEvent,
+      payload: {
+        ...mirrorCreatedPayload,
+        action: 'created',
+      } satisfies RepositoryCreatedEvent,
     })
 
     expect(mock.pendingMocks()).toStrictEqual([])
